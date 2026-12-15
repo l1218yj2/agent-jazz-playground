@@ -3,443 +3,535 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JAZZ PLAYGROUND — 개인 에이전트 병렬 실행기</title>
+<title>agents · 개인 에이전트 병렬 Playground</title>
 <style>
+  /* Matched to Neon Staging Playground design system (tokens.css + ds.css) */
   :root {
-    --bg: #12110F;
-    --surface: #1A1815;
-    --surface-2: #221F1B;
-    --ink: #F2EDE2;
-    --muted: #9D9587;
-    --line: #2F2B24;
-    --brass: #C89742;
-    --brass-dim: #8E6A2D;
-    --brass-ink: #12110F;
-    --ok: #7FB086;
-    --warn: #D49B4B;
-    --err: #C9645A;
+    --c-bg: #FFFFFF;
+    --c-surface: #F9F9F9;
+    --c-panel: #F3F3F3;
+    --c-ink: #101010;
+    --c-ink2: #424242;
+    --c-muted: #747474;
+    --c-faint: #C7C7C7;
+    --c-line: #E9E9E9;
+    --c-line-strong: #DCDCDC;
+    --c-accent: #007AFF;
+    --c-accent-soft: #E6F0FE;
+    --c-accent-faint: #F5F9FF;
+    --c-accent-ink: #0A63C4;
+    --c-on-accent: #FFFFFF;
+    --c-send-round: #0F82FF;
+    --c-send-round-press: #0B6AD1;
+    --c-brand: #322927;
+    --c-asst-bubble-mine: #493D3A;
+    --c-asst-bubble-mine-ink: #FBF8EE;
+    --c-readable-page: #ECEAE7;
+    --c-good: #1F9D6B;
+    --c-good-soft: rgba(31, 157, 107, 0.10);
+    --c-warn: #E07B00;
+    --c-warn-soft: #FFFDE3;
+    --c-warn-ink: #6E6503;
+    --c-danger: #F30F18;
+    --c-danger-soft: #FFF2F0;
+    --c-pill-line: #E2E1DD;
+    --c-ink05: rgba(16, 16, 16, 0.05);
+    --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, "Pretendard", monospace;
+    --ds-bar: 52px;
+    --r-xs: 8px;
+    --r-sm: 12px;
+    --r-md: 16px;
+    --r-pill: 999px;
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    font: 13px/19px var(--font);
+    letter-spacing: -0.01em;
+    color: var(--c-ink);
+    background: var(--c-bg);
     -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
   }
-  .mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-  header {
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-    padding: 20px 32px;
+  .ds-mono { font-family: var(--mono); font-size: 12px; line-height: 18px; letter-spacing: 0; }
+  .ds-spacer { flex: 1; }
+
+  /* Topbar (52px) */
+  .topbar {
+    height: var(--ds-bar);
+    flex: none;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 16px;
+    background: var(--c-bg);
+    border-bottom: 1px solid var(--c-line);
   }
   .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    flex-wrap: wrap;
+    font: 700 16px/22px var(--font);
+    letter-spacing: -0.02em;
+    color: var(--c-ink);
+    margin-right: 4px;
   }
-  .brand h1 {
-    margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--ink);
-  }
-  .brand h1 span {
-    color: var(--brass);
-  }
-  .brand .sub {
-    color: var(--muted);
-    font-size: 12px;
-    letter-spacing: 0.04em;
-  }
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .bridge-status {
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    border: 1px solid var(--line);
-    padding: 5px 10px;
-  }
-  .bridge-status.live {
-    color: var(--ok);
-    border-color: var(--brass-dim);
-  }
-  button {
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    color: var(--ink);
-    padding: 7px 14px;
-    letter-spacing: 0.02em;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  button:hover { border-color: var(--brass); }
-  button.primary {
-    background: var(--brass);
-    color: var(--brass-ink);
-    border-color: var(--brass);
-    font-weight: 700;
-    padding: 9px 20px;
-  }
-  button.primary:hover { background: #D6A54F; }
-  button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
-  main {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 28px 32px 64px;
-    display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 32px;
-  }
-  @media (max-width: 960px) {
-    main { grid-template-columns: 1fr; padding: 20px; }
-    header { padding: 16px 20px; }
-  }
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-  }
-  .section-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--brass);
-    margin: 0;
-  }
-  .section-note {
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .agent-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 13px 6px;
-    border-bottom: 1px solid var(--line);
-    cursor: pointer;
-    transition: background 0.12s;
-  }
-  .agent-row:hover { background: var(--surface); }
-  .agent-row input {
-    margin-top: 4px;
-    accent-color: var(--brass);
-  }
-  .agent-meta { flex: 1; min-width: 0; }
-  .agent-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .agent-name {
-    font-weight: 700;
-    font-size: 14px;
-    color: var(--ink);
-  }
-  .agent-state {
-    font-size: 11px;
-    letter-spacing: 0.03em;
-  }
-  .state-connected { color: var(--ok); }
-  .state-standby { color: var(--brass); }
-  .state-needs_setup { color: var(--warn); }
-  .state-error { color: var(--err); }
-  .agent-channel {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .agent-detail {
-    font-size: 12px;
-    color: #BFB8AA;
-    margin-top: 3px;
-    word-break: break-word;
-  }
-  .composer {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--brass);
-    padding: 20px 22px;
-  }
-  .mode-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-  .modes {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-  .modes label {
+  .ds-seg {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    cursor: pointer;
-    font-size: 13px;
-    color: var(--ink);
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--c-panel);
+    gap: 2px;
   }
-  .modes input { accent-color: var(--brass); }
-  .presets {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .preset-btn {
-    font-size: 11px;
-    padding: 4px 10px;
+  .ds-seg button {
+    height: 26px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
     background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--line);
+    color: var(--c-muted);
+    font: 600 12px/18px var(--font);
+    cursor: pointer;
   }
-  .preset-btn:hover { color: var(--ink); border-color: var(--brass); }
-  textarea {
-    width: 100%;
-    min-height: 108px;
-    border: 1px solid var(--line);
-    padding: 13px 14px;
-    font: inherit;
-    resize: vertical;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.6;
+  .ds-seg button[aria-selected="true"] {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
-  textarea:focus { outline: 1px solid var(--brass); }
-  .controls {
-    margin-top: 14px;
-    display: flex;
+
+  /* Buttons (ds.css) */
+  .ds-btn {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--r-sm);
+    font: 700 13px/19px var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+    background: var(--c-bg);
+    color: var(--c-ink2);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
   }
-  .safety {
-    display: flex;
+  .ds-btn:hover { background: var(--c-surface); }
+  .ds-btn.primary { background: var(--c-accent); color: var(--c-on-accent); box-shadow: none; }
+  .ds-btn.primary:hover { background: var(--c-accent-ink); }
+  .ds-btn.text { background: transparent; color: var(--c-muted); box-shadow: none; padding: 0 8px; font-weight: 600; font-size: 12px; }
+  .ds-btn.text:hover { background: var(--c-ink05); color: var(--c-ink2); }
+  .ds-icon-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: transparent;
+    color: var(--c-ink2);
+    display: inline-flex;
     align-items: center;
-    gap: 14px;
-    font-size: 12px;
-    color: var(--muted);
-    flex-wrap: wrap;
+    justify-content: center;
+    cursor: pointer;
   }
-  .safety label {
+  .ds-icon-btn:hover { background: var(--c-ink05); }
+
+  /* Pills & Tags (ds.css) */
+  .ds-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    font: 600 11px/17px var(--font);
+    background: var(--c-panel);
+    color: var(--c-ink2);
+    white-space: nowrap;
+  }
+  .ds-pill.good { background: var(--c-good-soft); color: var(--c-good); }
+  .ds-pill.run { background: var(--c-accent-soft); color: var(--c-accent-ink); }
+  .ds-pill.warn { background: var(--c-warn-soft); color: var(--c-warn-ink); }
+  .ds-pill.danger { background: var(--c-danger-soft); color: var(--c-danger); }
+  .ds-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--r-pill);
+    background: var(--c-panel);
+    color: var(--c-ink2);
+    font: 500 11px/17px var(--font);
+    white-space: nowrap;
+  }
+  .ds-tag.accent { background: var(--c-accent-soft); color: var(--c-accent-ink); }
+
+  /* Toggle (34x20) */
+  .dev-switch {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    font: 500 12px/18px var(--font);
+    color: var(--c-ink2);
     cursor: pointer;
+    user-select: none;
   }
-  .safety input[type="checkbox"] { accent-color: var(--brass); }
-  .safety input[type="text"] {
-    border: 1px solid var(--line);
-    padding: 6px 10px;
-    font: inherit;
-    font-size: 12px;
-    width: 220px;
-    background: var(--bg);
-    color: var(--ink);
+  .ds-toggle {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--c-line-strong);
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 140ms ease;
   }
-  .stage-header {
-    margin-top: 26px;
+  .ds-toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    transition: transform 140ms ease;
+  }
+  .ds-toggle[aria-checked="true"] { background: var(--c-accent); }
+  .ds-toggle[aria-checked="true"]::after { transform: translateX(14px); }
+
+  /* Shell Layout */
+  .shell {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 8px;
+    overflow: hidden;
   }
-  .results-grid {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 16px;
-  }
-  .result-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 18px 20px;
+
+  /* Left Rail (conv-rail) */
+  .conv-rail {
+    width: 276px;
+    flex: none;
+    background: var(--c-surface);
+    border-right: 1px solid var(--c-line);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    overflow: hidden;
   }
-  .result-card.synthesis {
-    grid-column: 1 / -1;
-    border-left: 3px solid var(--brass);
-    background: var(--surface-2);
+  .conv-rail.folded { width: 52px; }
+  .conv-rail.folded .rail-hide { display: none; }
+  .conv-rail-head {
+    height: var(--ds-bar);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--c-line);
   }
-  .result-head {
+  .conv-rail-head .primary { flex: 1; }
+  .rail-section {
+    padding: 12px 12px 6px;
+    font: 600 11px/17px var(--font);
+    color: var(--c-muted);
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 8px;
+  }
+  .agent-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 8px 12px;
+  }
+  .agent-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  .agent-item:hover { background: var(--c-panel); }
+  .agent-item.selected { background: var(--c-bg); box-shadow: inset 0 0 0 1px var(--c-line); }
+  .agent-item input { margin-top: 3px; accent-color: var(--c-accent); }
+  .agent-meta { flex: 1; min-width: 0; }
+  .agent-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .agent-name { font: 700 13px/19px var(--font); color: var(--c-ink); }
+  .agent-sub { font: 400 11px/16px var(--font); color: var(--c-muted); margin-top: 2px; word-break: break-word; }
+
+  /* Main Pane */
+  .main-pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--c-bg);
+  }
+  .pane-head {
+    height: var(--ds-bar);
+    flex: none;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+  .ds-title { font: 700 16px/22px var(--font); margin: 0; }
+  .approve-input {
+    height: 28px;
+    width: 180px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-xs);
+    padding: 0 8px;
+    font: 12px/18px var(--font);
+    color: var(--c-ink);
+    background: var(--c-surface);
+  }
+  .approve-input:focus { outline: 2px solid var(--c-accent); outline-offset: -1px; background: var(--c-bg); }
+
+  /* Stage / Stream */
+  .stage {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--c-bg);
+  }
+  .stage.cue-surface { background: var(--c-readable-page); }
+  .lanes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .lane-card {
+    background: var(--c-surface);
+    border-radius: var(--r-sm);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lane-card.synthesis {
+    grid-column: 1 / -1;
+    background: var(--c-accent-faint);
+    box-shadow: inset 0 0 0 1px var(--c-accent-soft);
+  }
+  .lane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
-  .result-title {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .result-status {
-    font-size: 11px;
-    color: var(--brass);
-  }
-  .result-body {
+  .lane-title { font: 700 14px/20px var(--font); color: var(--c-ink); }
+  .lane-body {
+    background: var(--c-bg);
+    border-radius: var(--r-xs);
+    padding: 12px;
     white-space: pre-wrap;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #E5DFD2;
+    font: 13px/20px var(--font);
+    color: var(--c-ink);
     word-break: break-word;
+    min-height: 76px;
   }
-  .result-foot {
+  .lane-foot {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    gap: 8px;
   }
-  .result-foot span {
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .empty-stage {
+  .user-bubble-wrap {
     grid-column: 1 / -1;
-    border: 1px dashed var(--line);
-    padding: 36px 24px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  dialog {
-    border: 1px solid var(--brass);
-    padding: 24px 26px;
-    max-width: 540px;
-    width: 92vw;
-    background: var(--surface);
-    color: var(--ink);
-  }
-  dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
-  .field { margin-bottom: 14px; }
-  .field label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
-  .field input {
-    width: 100%;
-    border: 1px solid var(--line);
-    padding: 8px 10px;
-    font: inherit;
-    font-size: 13px;
-    background: var(--bg);
-    color: var(--ink);
-  }
-  .dialog-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    margin-top: 18px;
+    margin-bottom: 4px;
   }
+  .user-bubble {
+    background: var(--c-asst-bubble-mine);
+    color: var(--c-asst-bubble-mine-ink);
+    padding: 10px 14px;
+    border-radius: 16px 16px 4px 16px;
+    max-width: 72%;
+    font: 13px/20px var(--font);
+    white-space: pre-wrap;
+  }
+  .empty-state {
+    max-width: 560px;
+    margin: 56px auto;
+    text-align: center;
+    color: var(--c-muted);
+  }
+  .empty-state h2 { font: 700 16px/22px var(--font); color: var(--c-ink); margin: 0 0 6px; }
+  .empty-state p { margin: 0 0 16px; font-size: 13px; }
+
+  /* Chips (28px) */
+  .ds-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .ds-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--c-bg);
+    color: var(--c-ink2);
+    font: 500 12px/18px var(--font);
+    box-shadow: inset 0 0 0 1px var(--c-line);
+    cursor: pointer;
+  }
+  .ds-chip:hover { background: var(--c-surface); }
+
+  /* Compose Area (Neon style) */
+  .compose-wrap {
+    flex: none;
+    padding: 10px 20px 16px;
+    background: var(--c-bg);
+    border-top: 1px solid var(--c-line);
+  }
+  .compose-box {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 10px 8px 14px;
+    border-radius: var(--r-md);
+    background: var(--c-bg);
+    box-shadow: inset 0 0 0 1px var(--c-pill-line);
+  }
+  .compose-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+  .compose-box textarea {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    font: 13px/20px var(--font);
+    color: var(--c-ink);
+    min-height: 24px;
+    max-height: 140px;
+    padding: 4px 0;
+  }
+  .compose-send {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c-send-round);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .compose-send:hover { background: var(--c-send-round-press); }
+  .compose-send:disabled { background: var(--c-panel); color: var(--c-faint); cursor: default; }
+  .compose-bar {
+    max-width: 960px;
+    margin: 8px auto 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Dialog */
+  dialog {
+    border: 0;
+    border-radius: var(--r-md);
+    padding: 20px 22px;
+    max-width: 480px;
+    width: 92vw;
+    background: var(--c-bg);
+    color: var(--c-ink);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.32); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font: 600 12px/18px var(--font); color: var(--c-ink2); margin-bottom: 4px; }
+  .field input {
+    width: 100%;
+    height: 34px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-xs);
+    padding: 0 10px;
+    font: 13px/19px var(--font);
+    background: var(--c-surface);
+  }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <h1>JAZZ <span>PLAYGROUND</span></h1>
-    <span class="sub mono">PERSONAL AGENT PARALLEL RUNNER · 5-PIECE ENSEMBLE</span>
+<header class="topbar">
+  <span class="brand">neon · agents</span>
+  <div class="ds-seg" role="tablist" aria-label="모드">
+    <button id="mode-compare" type="button" role="tab" aria-selected="true">실험 (병렬 비교)</button>
+    <button id="mode-cue" type="button" role="tab" aria-selected="false">합주 (Cue 대화)</button>
   </div>
-  <div class="header-right">
-    <span id="bridgeBadge" class="bridge-status mono">CHECKING BRIDGE...</span>
-    <button id="refreshBtn">연결 재확인</button>
-    <button id="settingsBtn">브리지 · 에이전트 설정</button>
-  </div>
+  <span class="ds-spacer"></span>
+  <span id="bridgeBadge" class="ds-pill">브리지 확인 중</span>
+  <button id="refreshBtn" class="ds-btn text" type="button">연결 재확인</button>
+  <button id="settingsBtn" class="ds-btn text" type="button">설정</button>
 </header>
 
-<main>
-  <aside>
-    <div class="section-head">
-      <p class="section-label">Ensemble</p>
-      <span class="section-note mono">5 AGENTS</span>
+<main class="shell">
+  <aside id="conv-rail" class="conv-rail">
+    <div class="conv-rail-head">
+      <button id="rail-fold" class="ds-icon-btn" type="button" aria-label="목록 접기" title="목록 접기">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+      <button id="new-run-btn" class="ds-btn primary rail-hide" type="button">새 실험</button>
     </div>
-    <div id="agentList">불러오는 중...</div>
+    <div class="rail-section rail-hide">
+      <span>개인 에이전트 (5)</span>
+      <span id="selectedCount" class="ds-mono">0 선택</span>
+    </div>
+    <div id="agentList" class="agent-list rail-hide"></div>
   </aside>
 
-  <section>
-    <div class="composer">
-      <div class="mode-bar">
-        <div class="modes">
-          <label><input type="radio" name="mode" value="compare" checked> 동시 비교 (Parallel Solo)</label>
-          <label><input type="radio" name="mode" value="cue"> Cue 합주 (병렬 수집 + 종합 · 넘기기)</label>
+  <section class="main-pane">
+    <div class="pane-head">
+      <strong id="paneTitle" class="ds-title">병렬 실행 실험</strong>
+      <span id="statePill" class="ds-pill">대기</span>
+      <span class="ds-spacer"></span>
+      <label class="dev-switch" title="실제 외부 발송 없이 미리보기만 실행해요">
+        <span>드라이런</span>
+        <button id="dryToggle" class="ds-toggle" type="button" role="switch" aria-checked="true" aria-label="드라이런"></button>
+      </label>
+      <input id="approvedBy" class="approve-input" type="text" placeholder="실제 발송 승인 메모">
+    </div>
+
+    <div id="stage" class="stage">
+      <div id="results" class="lanes-grid">
+        <div class="empty-state">
+          <h2>같은 질문을 여러 개인 에이전트에 나란히 돌려 비교해요</h2>
+          <p>왼쪽에서 vooy · Instinct · Muse · dots · Pickle을 고르고 아래에 지시를 입력하세요.</p>
+          <div class="ds-chips">
+            <button type="button" class="ds-chip preset-btn" data-prompt="이번 주 금요일 19시 성수 2인 한식당 예약 가능한 곳 3곳 찾아줘">성수 2인 한식당 예약 조회</button>
+            <button type="button" class="ds-chip preset-btn" data-prompt="다음 주 도쿄 2박 3일 항공권과 시부야 근처 호텔 최적 조합 비교해줘">도쿄 항공·숙소 비교</button>
+            <button type="button" class="ds-chip preset-btn" data-prompt="내일 12시 강남역 조용한 4인 미팅 식당 추천하고 예약 가능 여부 확인해줘">강남역 미팅 식당 조회</button>
+          </div>
         </div>
-        <span id="selectedCount" class="section-note mono">0 SELECTED</span>
-      </div>
-
-      <div class="presets">
-        <button type="button" class="preset-btn" data-prompt="이번 주 금요일 19시 성수 2인 한식당 예약 가능한 곳 3곳 찾아줘">성수 2인 한식당 예약 조회</button>
-        <button type="button" class="preset-btn" data-prompt="다음 주 도쿄 2박 3일 항공권과 시부야 근처 호텔 최적 조합 비교해줘">도쿄 항공·숙소 비교</button>
-        <button type="button" class="preset-btn" data-prompt="내일 12시 강남역 조용한 4인 미팅 식당 추천하고 예약 가능 여부 확인해줘">강남역 미팅 식당 조회</button>
-      </div>
-
-      <textarea id="prompt" placeholder="선택한 외부 개인 에이전트들에게 동시에 보낼 지시를 입력하세요..."></textarea>
-
-      <div class="controls">
-        <div class="safety">
-          <label><input type="checkbox" id="dryRun" checked> 드라이런 (전송 전 미리보기)</label>
-          <input type="text" id="approvedBy" placeholder="실제 발송 승인 메모 (예: Jake 12/15)">
-        </div>
-        <button id="runBtn" class="primary">병렬 실행</button>
       </div>
     </div>
 
-    <div class="stage-header">
-      <p class="section-label">Live Stage</p>
-      <span id="runMeta" class="section-note mono">READY</span>
-    </div>
-    <div id="results" class="results-grid">
-      <div class="empty-stage">
-        좌측 앙상블에서 에이전트를 선택하고 지시를 입력하면, 모든 에이전트가 동시에 응답을 스트리밍합니다.
+    <form id="composeForm" class="compose-wrap">
+      <div class="compose-box">
+        <textarea id="prompt" rows="1" placeholder="선택한 개인 에이전트에게 동시에 보낼 메시지 입력 (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
+        <button id="runBtn" class="compose-send" type="submit" aria-label="보내기" title="선택한 에이전트 병렬 실행">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
       </div>
-    </div>
+    </form>
   </section>
 </main>
 
 <dialog id="settingsDialog">
-  <div class="section-head">
-    <p class="section-label">Bridge &amp; Agent Config</p>
-    <span class="section-note mono">LOCAL / CLOUD</span>
-  </div>
+  <strong class="ds-title" style="display:block;margin-bottom:14px;">브리지 · 에이전트 연결 설정</strong>
   <div class="field">
-    <label>로컬 브리지 URL (비워두면 현재 호스트 또는 플레이그라운드 모드)</label>
+    <label>로컬 브리지 URL</label>
     <input id="cfgBridge" type="text" placeholder="http://localhost:8769">
   </div>
   <div class="field">
@@ -463,62 +555,91 @@
     <input id="cfgPicklePkg" type="text" placeholder="com.pickle.app 또는 https://...">
   </div>
   <div class="dialog-actions">
-    <button id="closeSettings">닫기</button>
-    <button id="saveSettings" class="primary">저장 후 재확인</button>
+    <button id="closeSettings" class="ds-btn" type="button">닫기</button>
+    <button id="saveSettings" class="ds-btn primary" type="button">저장 후 재확인</button>
   </div>
 </dialog>
 
 <script>
-const STATE_LABEL = {
-  connected: "CONNECTED",
-  standby: "STANDBY",
-  needs_setup: "SETUP NEEDED",
-  error: "OFFLINE",
+const STATE_PILL = {
+  connected: ["연결됨", "good"],
+  standby: ["대기", "run"],
+  needs_setup: ["설정 필요", "warn"],
+  error: ["오류", "danger"],
 };
 
 const FALLBACK_AGENTS = [
-  { id: "vooy", name: "vooy (부이)", channel: "claw Android 에뮬레이터", ready: true, state: "standby", detail: "플레이그라운드 모드 · 로컬 브리지(localhost:8769) 연결 시 실제 AVD 기동", setup_hint: "" },
-  { id: "instinct", name: "Instinct", channel: "WhatsApp (Archetype 메신저)", ready: true, state: "connected", detail: "플레이그라운드 모드 · 로컬 브리지 연결 시 WhatsApp 발송", setup_hint: "" },
-  { id: "muse", name: "Muse (뮤즈)", channel: "WhatsApp / Android", ready: true, state: "standby", detail: "플레이그라운드 모드 · 설정에서 WhatsApp 채팅 ID 등록 가능", setup_hint: "" },
-  { id: "dots", name: "dots (닷츠)", channel: "Dotmail / ChatGPT 웹", ready: true, state: "standby", detail: "플레이그라운드 모드 · 설정에서 Dotmail 주소 등록 가능", setup_hint: "" },
-  { id: "pickle", name: "Pickle (피클)", channel: "Android / iPhone 미러링", ready: true, state: "standby", detail: "플레이그라운드 모드 · 설정에서 패키지명/URL 등록 가능", setup_hint: "" },
+  { id: "vooy", name: "vooy (부이)", channel: "claw Android 에뮬레이터", ready: true, state: "standby", detail: "플레이그라운드 모드 · 로컬 브리지 연결 시 AVD 기동" },
+  { id: "instinct", name: "Instinct", channel: "WhatsApp", ready: true, state: "connected", detail: "플레이그라운드 모드 · 로컬 브리지 연결 시 발송" },
+  { id: "muse", name: "Muse (뮤즈)", channel: "WhatsApp / Android", ready: true, state: "standby", detail: "설정에서 채팅 ID 등록 가능" },
+  { id: "dots", name: "dots (닷츠)", channel: "Dotmail / ChatGPT", ready: true, state: "standby", detail: "설정에서 Dotmail 주소 등록 가능" },
+  { id: "pickle", name: "Pickle (피클)", channel: "Android / iPhone 미러링", ready: true, state: "standby", detail: "설정에서 패키지명/URL 등록 가능" },
 ];
 
-let bridgeUrl = localStorage.getItem("jazz_bridge_url") || (location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "" : "http://localhost:8769");
+let mode = "compare";
+let dryRun = true;
+let bridgeUrl = localStorage.getItem("neon_agents_bridge") || (location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "" : "http://localhost:8769");
 let liveBridge = false;
 let currentAgents = [];
 let currentConfig = {};
 
-function apiBase() {
-  return bridgeUrl.replace(/\/+$/, "");
-}
+function apiBase() { return bridgeUrl.replace(/\/+$/, ""); }
 
 function updateSelectedCount() {
   const n = document.querySelectorAll('input[name="agent"]:checked').length;
-  document.getElementById("selectedCount").textContent = `${n} SELECTED`;
+  document.getElementById("selectedCount").textContent = `${n} 선택`;
 }
+
+function setMode(next) {
+  mode = next;
+  document.getElementById("mode-compare").setAttribute("aria-selected", String(next === "compare"));
+  document.getElementById("mode-cue").setAttribute("aria-selected", String(next === "cue"));
+  document.getElementById("paneTitle").textContent = next === "compare" ? "병렬 실행 실험" : "Cue 합주 대화";
+  document.getElementById("stage").classList.toggle("cue-surface", next === "cue");
+}
+
+document.getElementById("mode-compare").onclick = () => setMode("compare");
+document.getElementById("mode-cue").onclick = () => setMode("cue");
+document.getElementById("rail-fold").onclick = () => {
+  document.getElementById("conv-rail").classList.toggle("folded");
+};
+document.getElementById("new-run-btn").onclick = () => {
+  document.getElementById("results").innerHTML = `
+    <div class="empty-state">
+      <h2>같은 질문을 여러 개인 에이전트에 나란히 돌려 비교해요</h2>
+      <p>왼쪽에서 에이전트를 고르고 아래에 지시를 입력하세요.</p>
+    </div>`;
+  document.getElementById("statePill").textContent = "대기";
+  document.getElementById("statePill").className = "ds-pill";
+};
+
+document.getElementById("dryToggle").onclick = (e) => {
+  dryRun = !dryRun;
+  e.currentTarget.setAttribute("aria-checked", String(dryRun));
+};
 
 async function loadStatus() {
   const badge = document.getElementById("bridgeBadge");
-  badge.textContent = "CHECKING BRIDGE...";
-  badge.classList.remove("live");
+  badge.textContent = "브리지 확인 중";
+  badge.className = "ds-pill";
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const timer = setTimeout(() => ctrl.abort(), 3000);
     const res = await fetch(apiBase() + "/api/status", { signal: ctrl.signal });
     clearTimeout(timer);
-    if (!res.ok) throw new Error("HTTP " + res.status);
+    if (!res.ok) throw new Error();
     const data = await res.json();
     liveBridge = true;
     currentAgents = data.agents;
     currentConfig = data.config;
-    badge.textContent = "LIVE BRIDGE · " + (apiBase() || location.host);
-    badge.classList.add("live");
+    badge.textContent = "로컬 브리지 연결됨";
+    badge.className = "ds-pill good";
   } catch {
     liveBridge = false;
     currentAgents = FALLBACK_AGENTS;
     currentConfig = { claw_host: "claw", instinct: { chat_id: "" }, muse: { chat_id: "" }, dots: { dotmail: "" }, pickle: { android_package: "" } };
-    badge.textContent = "PLAYGROUND MODE (NO LOCAL BRIDGE)";
+    badge.textContent = "플레이그라운드 모드";
+    badge.className = "ds-pill run";
   }
   renderAgents();
 }
@@ -527,51 +648,55 @@ function renderAgents() {
   const list = document.getElementById("agentList");
   list.innerHTML = "";
   for (const a of currentAgents) {
+    const [label, tone] = STATE_PILL[a.state] || [a.state, ""];
     const row = document.createElement("label");
-    row.className = "agent-row";
-    const checked = a.ready ? "checked" : "";
+    row.className = "agent-item" + (a.ready ? " selected" : "");
     row.innerHTML = `
-      <input type="checkbox" name="agent" value="${a.id}" ${checked}>
+      <input type="checkbox" name="agent" value="${a.id}" ${a.ready ? "checked" : ""}>
       <div class="agent-meta">
-        <div class="agent-head">
+        <div class="agent-top">
           <span class="agent-name">${a.name}</span>
-          <span class="agent-state mono state-${a.state}">${STATE_LABEL[a.state] || a.state}</span>
+          <span class="ds-pill ${tone}">${label}</span>
         </div>
-        <div class="agent-channel mono">${a.channel}</div>
-        <div class="agent-detail">${a.detail}</div>
+        <div class="agent-sub">${a.channel} · ${a.detail}</div>
       </div>
     `;
-    row.querySelector("input").onchange = updateSelectedCount;
+    const cb = row.querySelector("input");
+    cb.onchange = () => {
+      row.classList.toggle("selected", cb.checked);
+      updateSelectedCount();
+    };
     list.appendChild(row);
   }
   updateSelectedCount();
 }
 
-function addResultCard(item) {
+function addLaneCard(item) {
   const grid = document.getElementById("results");
-  const empty = grid.querySelector(".empty-stage");
-  if (empty) empty.remove();
-
-  let card = document.getElementById("card-" + item.id);
+  let card = document.getElementById("lane-" + item.id);
   if (!card) {
     card = document.createElement("article");
-    card.id = "card-" + item.id;
-    card.className = "result-card" + (item.id === "_synthesis" ? " synthesis" : "");
+    card.id = "lane-" + item.id;
+    card.className = "lane-card" + (item.id === "_synthesis" ? " synthesis" : "");
     grid.appendChild(card);
   }
-  const timeStr = item.elapsed_sec ? `${item.elapsed_sec}s` : "";
+  const tone = item.ok === false ? "warn" : item.status === "running" ? "run" : "good";
+  const timeTag = item.elapsed_sec ? `<span class="ds-tag ds-mono">${item.elapsed_sec}s</span>` : "";
   card.innerHTML = `
-    <div class="result-head">
-      <span class="result-title">${item.name}</span>
-      <span class="result-status mono">${item.status}${timeStr ? " · " + timeStr : ""}</span>
+    <div class="lane-head">
+      <span class="lane-title">${item.name}</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${timeTag}
+        <span class="ds-pill ${tone}">${item.status}</span>
+      </div>
     </div>
-    <div class="result-body"></div>
-    <div class="result-foot">
-      <span class="mono">${liveBridge ? "LIVE ADAPTER" : "PLAYGROUND PREVIEW"}</span>
-      <button type="button" class="forward-btn">다음 입력으로 넘기기</button>
+    <div class="lane-body"></div>
+    <div class="lane-foot">
+      <span class="ds-tag">${liveBridge ? "실제 어댑터" : "플레이그라운드 미리보기"}</span>
+      <button type="button" class="ds-btn text forward-btn">다음 입력으로 넘기기</button>
     </div>
   `;
-  card.querySelector(".result-body").textContent = item.answer;
+  card.querySelector(".lane-body").textContent = item.answer;
   card.querySelector(".forward-btn").onclick = () => {
     const p = document.getElementById("prompt");
     p.value = `[${item.name} 결과 참고]\n${item.answer}\n\n다음 요청: `;
@@ -579,76 +704,74 @@ function addResultCard(item) {
   };
 }
 
-async function runPlaygroundSimulation(selected, prompt, mode, dryRun) {
+async function runSimulation(selected, prompt) {
   const samples = {
-    vooy: (p) => `[플레이그라운드 미리보기 · vooy]\n로컬 브리지(claw Android 에뮬레이터)가 연결되면 vooy 앱에 "${p}"를 입력하고 캐치테이블/국내 앱 조회 결과를 수집합니다.\n현재 상태: ${dryRun ? "드라이런" : "실행 미리보기"}`,
-    instinct: (p) => `[플레이그라운드 미리보기 · Instinct]\n로컬 브리지 연결 시 WhatsApp(Instinct)으로 "${p}"를 전송(Needs you 승인)하고 글로벌 예약/검색 응답을 받아옵니다.`,
-    muse: (p) => `[플레이그라운드 미리보기 · Muse]\nMeta Muse 채널(WhatsApp/국내 파트너 연동)로 "${p}"를 병렬 전달해 대안을 수집합니다.`,
-    dots: (p) => `[플레이그라운드 미리보기 · dots]\nOpenAI dots(Dotmail / ChatGPT 웹)로 "${p}"를 전달해 사전 조사 및 비교표를 생성합니다.`,
-    pickle: (p) => `[플레이그라운드 미리보기 · Pickle]\nPickle 앱(claw Android 또는 iPhone 미러링)으로 "${p}"를 실행합니다.`,
+    vooy: (p) => `[미리보기 · vooy]\nclaw Android 에뮬레이터(app-capture-play)로 "${p}"를 전송하고 캐치테이블/국내 앱 결과를 수집합니다.`,
+    instinct: (p) => `[미리보기 · Instinct]\nWhatsApp(Instinct)으로 "${p}"를 전송(Needs you 승인)하고 응답을 받아옵니다.`,
+    muse: (p) => `[미리보기 · Muse]\nMeta Muse(WhatsApp/국내 파트너)로 "${p}"를 병렬 전달합니다.`,
+    dots: (p) => `[미리보기 · dots]\nOpenAI dots(Dotmail / ChatGPT)로 "${p}"를 전달해 비교표를 생성합니다.`,
+    pickle: (p) => `[미리보기 · Pickle]\nPickle 앱(Android / iPhone 미러링)으로 "${p}"를 실행합니다.`,
   };
   const results = [];
   await Promise.all(selected.map((id, idx) => new Promise(resolve => {
-    const delay = 350 + idx * 240;
+    const ms = 320 + idx * 220;
     setTimeout(() => {
       const meta = currentAgents.find(a => a.id === id);
       const item = {
         id,
         name: meta ? meta.name : id,
         ok: true,
-        status: dryRun ? "dry_run" : "preview",
+        status: dryRun ? "dry_run" : "완료",
         answer: (samples[id] || ((p) => p))(prompt),
-        elapsed_sec: (delay / 1000).toFixed(1),
+        elapsed_sec: (ms / 1000).toFixed(1),
       };
       results.push(item);
-      addResultCard(item);
+      addLaneCard(item);
       resolve();
-    }, delay);
+    }, ms);
   })));
   if (mode === "cue" && results.length) {
-    addResultCard({
+    addLaneCard({
       id: "_synthesis",
-      name: "Cue 종합 (Ensemble Synthesis)",
+      name: "Cue 종합",
       ok: true,
-      status: "synthesized",
-      answer: `${results.length}개 개인 에이전트(${results.map(r => r.name).join(", ")}) 병렬 실행 완료.\n\n- 로컬 Mac에서 \`http://localhost:8769\` 브리지가 켜져 있으면 자동으로 실제 에이전트(vooy·Instinct·Muse·dots·Pickle) 응답을 수집해 비교·종합합니다.\n- 각 카드 하단의 [다음 입력으로 넘기기]로 특정 에이전트의 결과를 다른 에이전트에 바로 전달할 수 있습니다.`,
+      status: "종합 완료",
+      answer: `${results.length}개 에이전트(${results.map(r => r.name).join(", ")}) 병렬 실행 결과를 모았습니다.\n로컬 브리지(http://localhost:8769)가 켜져 있으면 실제 에이전트 응답을 자동으로 수집·종합합니다.`,
       elapsed_sec: "0.2",
     });
   }
 }
 
-document.querySelectorAll(".preset-btn").forEach(btn => {
-  btn.onclick = () => {
-    document.getElementById("prompt").value = btn.dataset.prompt;
-    document.getElementById("prompt").focus();
-  };
-});
-
-document.getElementById("runBtn").onclick = async () => {
+async function submitRun(e) {
+  if (e) e.preventDefault();
   const selected = [...document.querySelectorAll('input[name="agent"]:checked')].map(el => el.value);
   const prompt = document.getElementById("prompt").value.trim();
-  const mode = document.querySelector('input[name="mode"]:checked').value;
-  const dryRun = document.getElementById("dryRun").checked;
   const approvedBy = document.getElementById("approvedBy").value.trim();
-
-  if (!selected.length || !prompt) {
-    alert("에이전트를 1개 이상 선택하고 지시를 입력하세요.");
-    return;
-  }
+  if (!selected.length || !prompt) return;
 
   const btn = document.getElementById("runBtn");
+  const pill = document.getElementById("statePill");
   btn.disabled = true;
-  document.getElementById("runMeta").textContent = `RUNNING ${selected.length} AGENTS · ${mode.toUpperCase()}`;
+  pill.textContent = `실행 중 (${selected.length})`;
+  pill.className = "ds-pill run";
+
   const grid = document.getElementById("results");
   grid.innerHTML = "";
+  if (mode === "cue") {
+    const wrap = document.createElement("div");
+    wrap.className = "user-bubble-wrap";
+    wrap.innerHTML = `<div class="user-bubble"></div>`;
+    wrap.querySelector(".user-bubble").textContent = prompt;
+    grid.appendChild(wrap);
+  }
   for (const id of selected) {
     const meta = currentAgents.find(a => a.id === id);
-    addResultCard({ id, name: meta ? meta.name : id, status: "running", answer: "응답 대기 중..." });
+    addLaneCard({ id, name: meta ? meta.name : id, status: "running", answer: "응답 대기 중..." });
   }
 
   try {
     if (!liveBridge) {
-      await runPlaygroundSimulation(selected, prompt, mode, dryRun);
+      await runSimulation(selected, prompt);
     } else {
       const res = await fetch(apiBase() + "/api/run", {
         method: "POST",
@@ -666,18 +789,32 @@ document.getElementById("runBtn").onclick = async () => {
         buf = lines.pop();
         for (const line of lines) {
           if (!line.trim()) continue;
-          addResultCard(JSON.parse(line));
+          addLaneCard(JSON.parse(line));
         }
       }
     }
-    document.getElementById("runMeta").textContent = `DONE · ${new Date().toLocaleTimeString("ko-KR")}`;
+    pill.textContent = "완료";
+    pill.className = "ds-pill good";
   } finally {
     btn.disabled = false;
   }
-};
+}
+
+document.getElementById("composeForm").onsubmit = submitRun;
+document.getElementById("prompt").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    submitRun();
+  }
+});
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById("prompt").value = btn.dataset.prompt;
+    document.getElementById("prompt").focus();
+  };
+});
 
 document.getElementById("refreshBtn").onclick = loadStatus;
-
 const dlg = document.getElementById("settingsDialog");
 document.getElementById("settingsBtn").onclick = () => {
   document.getElementById("cfgBridge").value = bridgeUrl;
@@ -691,7 +828,7 @@ document.getElementById("settingsBtn").onclick = () => {
 document.getElementById("closeSettings").onclick = () => dlg.close();
 document.getElementById("saveSettings").onclick = async () => {
   bridgeUrl = document.getElementById("cfgBridge").value.trim();
-  localStorage.setItem("jazz_bridge_url", bridgeUrl);
+  localStorage.setItem("neon_agents_bridge", bridgeUrl);
   if (liveBridge) {
     const pickleVal = document.getElementById("cfgPicklePkg").value.trim();
     const patch = {
